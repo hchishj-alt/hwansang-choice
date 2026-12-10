@@ -377,6 +377,10 @@ html.v3dlock,html.v3dlock body{overflow:hidden}
 @media(max-width:560px){.pgrid{grid-template-columns:1fr 1fr;gap:28px 12px}.pcard b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.film .hero-film img{animation:none}}
 
+/* 타이틀: 3D 입자 (입자가 켜지면 글자는 숨김) */
+.hero{position:relative}
+#ptitle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.hero.pt h1{color:transparent}.hero.pt h1 .ghost{display:none}
 /* 줄나눔: 한 글자만 떨어지지 않게 */
 h1,h2,h3,.manifesto p span{text-wrap:balance}
 p,li,figcaption,dd{text-wrap:pretty}
@@ -454,6 +458,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 
 <!-- 01 도입 -->
 <section class="hero" data-state="MINE?" data-guide="아래로 스크롤">
+  <canvas id="ptitle" aria-hidden="true"></canvas>
   <div>
     <h1 aria-label="환상선택">환상선택<span class="ghost" aria-hidden="true">환상선택</span></h1>
     <p class="q"><span id="typed"></span><span class="caret"></span></p>
@@ -1375,6 +1380,53 @@ $('#mkTabs').addEventListener('click', e => {
     } catch (e) { fail('이 기기에서는 3D를 열 수 없습니다.', e); }
   });
   $$('button', nav).forEach(b => b.addEventListener('click', () => { $$('button', nav).forEach(n => n.classList.toggle('on', n === b)); api && api.go(b.dataset.v); }));
+})();
+
+/* ---------- 타이틀: 3D 입자가 모여 글자가 되고, 스크롤하면 흩어짐 ---------- */
+(() => {
+  const cv = $('#ptitle'), hero = $('.hero'), h1 = $('.hero h1'); if (!cv || !h1 || reduced) return;
+  const ctx = cv.getContext('2d'); let P = [], W = 0, H = 0, dpr = 1, t0 = 0, on = false, raf = 0, mx = 0, my = 0, tx = 0, ty = 0, dot = 1;
+  const TEXT = '환상선택';
+  function build() {
+    const r = hero.getBoundingClientRect(), hr = h1.getBoundingClientRect(), cs = getComputedStyle(h1), fs = parseFloat(cs.fontSize);
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const o = document.createElement('canvas'), g = o.getContext('2d'), pad = Math.ceil(fs * .2); o.width = Math.ceil(hr.width) + pad * 2; o.height = Math.ceil(fs * 1.2) + pad * 2;
+    g.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+    const ls = fs * -.075, ws = [...TEXT].map(c => g.measureText(c).width), tw = ws.reduce((a, b) => a + b, 0) + ls * (TEXT.length - 1); let x = (o.width - tw) / 2;
+    [...TEXT].forEach((c, i) => { g.fillText(c, x, o.height / 2); x += ws[i] + ls; });
+    const d = g.getImageData(0, 0, o.width, o.height).data, step = Math.max(1.35, fs / 92), ox = hr.left - r.left + hr.width / 2 - W / 2, oy = hr.top - r.top + hr.height / 2 - H / 2;
+    dot = step * .5; P = []; let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let yy = 0; yy < o.height; yy += step) for (let xx = 0; xx < o.width; xx += step) {
+      if (d[((yy | 0) * o.width + (xx | 0)) * 4 + 3] < 128) continue;
+      const hx = xx - o.width / 2 + ox, hy = yy - o.height / 2 + oy, a = rnd() * 6.283, b2 = Math.acos(2 * rnd() - 1), R = Math.max(W, H) * (.5 + rnd() * .7);
+      P.push({ hx, hy, hz: (rnd() - .5) * fs * .05, sx: Math.sin(b2) * Math.cos(a) * R, sy: Math.sin(b2) * Math.sin(a) * R * .7, sz: Math.cos(b2) * R, dl: (xx / o.width) * .7 + rnd() * .5, ph: rnd() * 6.283, pk: rnd() < .06, w: .82 + rnd() * .3 });
+    }
+    hero.classList.add('pt');
+  }
+  const ease = k => k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 4);
+  function frame(t) {
+    if (!on) return; if (!t0) t0 = t; const T = (t - t0) / 1000, sc = Math.min(1, Math.max(0, scrollY / (innerHeight * .75))), out = sc * sc;
+    tx += (mx - tx) * .04; ty += (my - ty) * .04; const yaw = tx * .22 + Math.sin(T * .25) * .035, pit = ty * .12, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), F = 900;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.fillStyle = pass ? '#ff62cf' : '#f3eef5';
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i]; if (p.pk != !!pass) continue;
+        const k = ease((T - p.dl) / 2.4), dr = Math.sin(T * .7 + p.ph);
+        let x = p.sx + (p.hx - p.sx) * k + dr * .35, y = p.sy + (p.hy - p.sy) * k + Math.cos(T * .6 + p.ph) * .35, z = p.sz + (p.hz - p.sz) * k;
+        if (out > 0) { x += p.sx * out * 1.1; y += p.sy * out * 1.1; z += -Math.abs(p.sz) * out * 1.6 - 200 * out; }   // 흩어지며 화면 쪽으로 지나감
+        const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, s = F / (F + z2); if (s <= 0 || s > 6) continue;
+        const al = Math.min(1, k * 1.4) * (1 - out) * (.55 + .45 * p.w) * Math.min(1, 1.15 - Math.abs(z2) / 1400); if (al <= .02) continue;
+        const dsz = dot * s * p.w; ctx.globalAlpha = al; ctx.fillRect(W / 2 + x1 * s - dsz / 2, H / 2 + y1 * s - dsz / 2, dsz, dsz);
+      }
+    }
+    ctx.globalAlpha = 1; raf = requestAnimationFrame(frame);
+  }
+  const start = () => { build(); new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !on) { on = true; raf = requestAnimationFrame(frame); } else if (!v) { on = false; cancelAnimationFrame(raf); } }).observe(hero); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(build, 200); });
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  addEventListener('deviceorientation', e => { if (e.gamma == null) return; mx = Math.max(-1, Math.min(1, e.gamma / 30)); my = Math.max(-1, Math.min(1, (e.beta - 45) / 40)); }, { passive: true });
 })();
 
 /* ---------- 도입: 스크롤에 따라 문장이 들어오고 나감 ---------- */
