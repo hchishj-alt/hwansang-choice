@@ -457,7 +457,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 <body>
 <div id="water" aria-hidden="true"></div>
 <div class="bar" id="bar"></div>
-<div class="tcmp" id="tcmp" aria-label="타이틀 연출 비교"><span>타이틀</span><button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t="4">4</button></div>
+<div class="tcmp" id="tcmp" aria-label="타이틀 연출 비교"><span>타이틀</span><button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t="4">4</button><button type="button" data-t="5" style="font-size:9px">2+4</button></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feTurbulence id="liqT" type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="liqD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
 
@@ -1407,24 +1407,24 @@ $('#mkTabs').addEventListener('click', e => {
 (() => {
   const h = $('#ktitle'); if (!h || reduced) return;
   const ALL = ['k3', 'k2', 'k4', 'k1'], disp = $('#liqD'), turb = $('#liqT'), cs = $$('i', h), cv = $('#kpx'), cx = cv.getContext('2d');
-  let i = 0, vis = true, timer = 0, raf = 0, mode = 1, tos = [];
+  let i = 0, vis = true, timer = 0, raf = 0, raf2 = 0, mode = 5, tos = [];
   const later = (f, ms) => { const t = setTimeout(f, ms); tos.push(t); return t; };
   const play = k => { h.classList.remove(...ALL); void h.offsetWidth; if (k) h.classList.add(k); };
   const intro = () => { if (i < ALL.length) { play(ALL[i++]); timer = setTimeout(intro, 1250); } else timer = setTimeout(idle, 7000); };
   const idle = () => {
-    if (vis && scrollY < innerHeight * .4) { if (mode === 1) play(ALL[i++ % ALL.length]); else if (mode === 2) liquid(46, 1900, true); else if (mode === 3) flick(false); else pixel(false); }
+    if (vis && scrollY < innerHeight * .4) { if (mode === 1) play(ALL[i++ % ALL.length]); else if (mode === 2) liquid(46, 1900, true); else if (mode === 3) flick(false); else if (mode === 4) pixel(false); else { pixel(false); liquid(40, 1800, true); } }
     timer = setTimeout(idle, mode === 3 ? 4200 : 7000);
   };
   // 2 리퀴드: amp 만큼 일그러졌다가 0으로. wob 이면 0 → amp → 0
   function liquid(amp, ms, wob) {
-    cancelAnimationFrame(raf); const t0 = performance.now(), u = parseFloat(getComputedStyle(h).fontSize) / 160; h.style.filter = 'url(#liq)';
+    cancelAnimationFrame(raf2); const t0 = performance.now(), u = parseFloat(getComputedStyle(h).fontSize) / 160; h.style.filter = 'url(#liq)';
     const step = t => {
       const k = Math.min(1, (t - t0) / ms), e = wob ? Math.sin(k * Math.PI) ** 1.5 : Math.pow(1 - k, 2.6), s = amp * u * e;
       disp.setAttribute('scale', s.toFixed(1)); turb.setAttribute('baseFrequency', (.006 + .004 * Math.sin(t / 900)).toFixed(4) + ' ' + (.013 + .005 * Math.cos(t / 700)).toFixed(4));
       const c = s * .07; h.style.textShadow = `${c.toFixed(1)}px 0 0 rgba(255,70,110,${(.75 * e).toFixed(2)}),${(-c).toFixed(1)}px 0 0 rgba(70,200,255,${(.75 * e).toFixed(2)}),0 0 ${(10 + s * .35).toFixed(0)}px rgba(255,255,255,${(.18 + .3 * e).toFixed(2)})`;
-      if (k < 1) raf = requestAnimationFrame(step); else { h.style.filter = ''; h.style.textShadow = '0 0 10px rgba(255,255,255,.18)'; }
+      if (k < 1) raf2 = requestAnimationFrame(step); else { h.style.filter = ''; h.style.textShadow = '0 0 10px rgba(255,255,255,.18)'; }
     };
-    raf = requestAnimationFrame(step);
+    raf2 = requestAnimationFrame(step);
   }
   // 3 글리치: 글자마다 짧게 깜빡인 뒤 켜짐. first 가 아니면 한두 글자만 꺼졌다 돌아옴
   function flick(first) {
@@ -1460,15 +1460,15 @@ $('#mkTabs').addEventListener('click', e => {
     raf = requestAnimationFrame(step);
   }
   const start = m => {
-    mode = m; clearTimeout(timer); cancelAnimationFrame(raf); tos.forEach(clearTimeout); tos = []; play(''); h.classList.remove('g3', 'p4'); h.style.filter = ''; h.style.textShadow = ''; cs.forEach(c => { c.style.opacity = ''; }); i = 0;
+    mode = m; clearTimeout(timer); cancelAnimationFrame(raf); cancelAnimationFrame(raf2); tos.forEach(clearTimeout); tos = []; play(''); h.classList.remove('g3', 'p4'); h.style.filter = ''; h.style.textShadow = ''; cs.forEach(c => { c.style.opacity = ''; }); i = 0;
     $$('#tcmp button').forEach(b => b.classList.toggle('on', +b.dataset.t === m));
     if (m === 1) return intro();
-    if (m === 2) liquid(150, 2600, false); else if (m === 3) { h.classList.add('g3'); flick(true); } else pixel(true);
+    if (m === 2) liquid(150, 2600, false); else if (m === 3) { h.classList.add('g3'); flick(true); } else if (m === 4) pixel(true); else { pixel(true); liquid(130, 3600, false); } // 5 = 2+4: 조각이 모이는 동안 일렁이다 맺힘
     timer = setTimeout(idle, 7000);
   };
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(h);
   $$('#tcmp button').forEach(b => b.addEventListener('click', () => { scrollTo(0, 0); start(+b.dataset.t); }));
-  start(1);
+  start(5);
 })();
 
 /* ---------- 도입: 스크롤에 따라 문장이 들어오고 나감 ---------- */
