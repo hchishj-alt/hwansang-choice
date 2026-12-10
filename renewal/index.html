@@ -390,6 +390,7 @@ h1,h2,h3,.manifesto p span{text-wrap:balance}
 p,li,figcaption,dd{text-wrap:pretty}
 /* 용어 정의: 위에서 아래로 번지는 감염 경로 (스크롤에 따라 내려감) */
 .terms{padding:10vh var(--pad) 16vh}
+.terms-h{max-width:760px;margin:0 0 7vh;font-size:clamp(26px,4.2vw,46px);line-height:1.15;letter-spacing:-.05em;font-weight:750}.terms-h small{display:block;margin-bottom:14px;font:500 10.5px/1 var(--mono);letter-spacing:.22em;color:var(--mut2)}
 .terms .wrap{position:relative;max-width:760px;padding-left:clamp(34px,6vw,64px)}
 .terms .rail{position:absolute;left:7px;top:0;bottom:0;width:1px;background:rgba(255,255,255,.1)}
 .terms .rail i{position:absolute;left:-.5px;top:0;width:2px;height:calc(var(--p,0)*100%);background:linear-gradient(180deg,#f3eef5 0,#f3eef5 14%,var(--pink) 46%,var(--green) 84%);box-shadow:0 0 14px rgba(255,98,207,.35)}
@@ -413,17 +414,6 @@ p,li,figcaption,dd{text-wrap:pretty}
 .dwgs:not(.in) .dwg *{transition:none!important}
 .dwg .cu{stroke-width:5.5;stroke-linecap:round}
 .theater .yt{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--mut2);text-decoration:none}
-/* SCATTER FACE 화면: 차분하게 */
-.cab .tip span{padding:0;border-radius:0;background:none;color:var(--mut);font:500 10.5px/1 var(--mono);letter-spacing:.2em;animation:none}
-.cab .tip span::before{content:"";display:block;width:1px;height:22px;margin:0 auto 10px;background:linear-gradient(transparent,var(--mut))}
-.cab .gate .btn,.cab .result .btn{height:42px;border-radius:2px;background:none;color:var(--fg);border:1px solid rgba(255,255,255,.34);font:500 11px/1 var(--mono);letter-spacing:.16em;transition:background .5s var(--ease),color .5s var(--ease)}
-.cab .gate .btn:hover,.cab .result .btn:hover{background:var(--fg);color:#120a16}.cab .gate .btn:active,.cab .result .btn:active{transform:none}
-.cab .result{transition:opacity 1.4s var(--ease);padding:26px}
-.cab .result .pct{font-weight:300;font-size:72px;letter-spacing:-.04em;color:var(--fg)}
-.cab .result .st{font:500 12px/1 var(--mono);letter-spacing:.3em;color:var(--pink)}
-.cab .result dl{border-top:1px solid var(--line);padding-top:14px;font-size:12px}
-.cab.full{animation:fadein .9s var(--ease)}.cab .v3dx{border-radius:2px;font:500 10.5px/1 var(--mono);letter-spacing:.14em}
-.cab.fopo .result .st{font:800 clamp(44px,13vw,72px)/1 var(--sans);letter-spacing:-.05em}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 /* SCATTER FACE: 상자·검정 바닥 없이 사이트 바닥 위에서 바로. 테두리는 알고리즘이 잡은 가상의 틀 */
 .cab:not(.full){background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
@@ -481,9 +471,10 @@ p,li,figcaption,dd{text-wrap:pretty}
 
 <!-- 용어: 이 프로젝트에서의 뜻 -->
 <section class="terms" id="terms" data-state="SIGNAL" data-guide="계속 내려 보세요">
+  <h2 class="terms-h reveal"><small>STAGE 0 — 2</small>알고리즘 잠식 3단계</h2>
   <div class="wrap">
     <div class="rail" aria-hidden="true"><i></i></div>
-    <div class="stg" data-at="0.06"><span class="nd"></span><small>STAGE 0 · JOY OF MISSING OUT</small><b>JOMO</b><p>놓쳐도 괜찮은 상태. 흐름 밖에서 무엇을 볼지 스스로 고른다.</p></div>
+    <div class="stg" data-at="0.06"><span class="nd"></span><small>STAGE 0 · JOY OF MISSING OUT</small><b>JOMO</b><p>SNS 속 타인이나 알고리즘의 추천에도 휘둘리지 않고, 자신의 선택을 즐기는 상태.</p></div>
     <div class="stg" data-at="0.44"><span class="nd"></span><small>STAGE 1 · FEAR OF MISSING OUT</small><b>FOMO</b><p>놓칠까 불안한 상태. 알고리즘의 개입이 시작되고, 멈추지 못하고 계속 보게 된다.</p></div>
     <div class="stg" data-at="0.82"><span class="nd"></span><small>STAGE 2 · FEAR OF OTHER PEOPLE'S OPINIONS</small><b>FOPO</b><p>타인의 시선이 기준이 된 상태. 따라서 알고리즘에 의한 완전한 잠식.</p></div>
   </div>
@@ -567,7 +558,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 
     <article class="scene" data-guide="사진을 옆으로 넘겨 보세요">
       <div class="reveal">
-        <p class="num">S#1</p><h3>배양</h3><p class="subt">욕조</p>
+        <p class="num">S#1</p><h3>배양</h3>
         <p class="syn">여자와 남자가 욕조에서 깨어나 처음으로 서로를 마주한다. 초록 신호가 켜지고, 두 사람은 다음 공간으로 이동한다.</p>
         <p class="mean">알고리즘이 배양되는 공간이다. 여자와 남자는 배양되듯 깨어나고, 보이지 않는 손이 처음 모습을 드러낸다. 알고리즘의 개입은 처음부터 있었다.</p>
         <span class="tag">LIVE ACTION + 2D ANIMATING</span>
@@ -577,7 +568,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 
     <article class="scene" data-guide="사진을 옆으로 넘겨 보세요">
       <div class="reveal">
-        <p class="num">S#2</p><h3>잠식과 하강</h3><p class="subt">엘리베이터</p>
+        <p class="num">S#2</p><h3>잠식과 하강</h3>
         <p class="syn">버튼을 누르지 않아도 엘리베이터는 내려간다. 보이지 않는 손은 가짜 인간으로 변하고, 남자의 눈에만 기괴한 존재로 일그러진다. 여자는 끝까지 평온한 얼굴로 남자에게 손을 내민다.</p>
         <p class="mean">엘리베이터는 시스템이 사용자를 더 깊은 단계로 옮기는 선별 장치다. 알고리즘은 공포를 만들어 낸 뒤, 동시에 안정을 주는 존재를 내민다. 여자의 손은 남자가 처음 의지하게 되는 심리적 연결고리가 된다.</p>
         <span class="tag">LIVE ACTION + 2D ANIMATING</span>
@@ -587,7 +578,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 
     <article class="scene">
       <div class="reveal">
-        <p class="num">S#3</p><h3>현실과 환상</h3><p class="subt">복도</p>
+        <p class="num">S#3</p><h3>현실과 환상</h3>
         <p class="syn">아름다운 숲과 따뜻한 빛이 펼쳐진 통로. 남자는 여자의 손이 현실과 환상을 오가는 것을 알아채면서도, 가장 안전해 보이는 선택인 여자를 따라간다. 문 앞에서 비로소 저항하지만 뒤는 공포로 막혀 있고, 앞에서는 보이지 않는 손이 끼어든다.</p>
         <p class="mean">환상선택(Fantasy Choice)으로 향하는 길이다. 불안한 사람은 합리적 판단보다 안정감을 주는 대상에 기댄다. 그의 선택은 자유의지가 아니라, 알고리즘이 설계한 환경 안에서 유도된 선택이었다.</p>
         <span class="tag">LIVE ACTION + 2D ANIMATING</span>
@@ -598,7 +589,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 
     <article class="scene" data-guide="사진을 옆으로 넘겨 보세요">
       <div class="reveal">
-        <p class="num">S#4</p><h3>알고리즘 열차</h3><p class="subt">지하철</p>
+        <p class="num">S#4</p><h3>알고리즘 열차</h3>
         <p class="syn">지하철 문이 열린다. 모두가 같은 자세로 손잡이를 잡고 서 있다. 정차할 때마다 같은 표정의 가짜 인간들이 밀려들고, 아무도 내리지 않는다. 터널의 빛이 스칠 때 창문에는 진짜 승객만 비친다. 창 속의 남자는 이미 그들과 같은 존재가 되어 있다. 손잡이가 모두를 위로 끌어올리고, 추락한 두 사람 앞에 실금이 간 문이 나타난다.</p>
         <p class="mean">환상선택을 자각하게 되는 전말. 숏폼 피드처럼 빠르게 지나가는 객실은 한 방향으로만 달린다. 따라 하는 자세, 같은 리듬의 흔들림. 여자는 불편함 없이 섞여 들고, 남자는 금이 간 문이 마지막 탈출 기회임을 직감한다.</p>
         <span class="tag">FULL ANIMATION</span>
@@ -608,7 +599,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 
     <article class="scene" data-guide="사진을 옆으로 넘겨 보세요">
       <div class="reveal">
-        <p class="num">S#5</p><h3>다른 선택</h3><p class="subt">문 밖</p>
+        <p class="num">S#5</p><h3>다른 선택</h3>
         <p class="syn">문 밖에서 깨어난 두 사람. 여자는 이미 알고리즘에 잠식되어 가짜 인간들과 다르지 않다. 그는 문의 파편을 쥐고, 남자를 강제로라도 데려가려 위협한다. 남자는 가까스로 빠져나와 JOMO로 향한다.</p>
         <p class="mean">여자는 알고리즘에 완전히 섞여 들고, 남자는 JOMO 상태로 탈출한다.</p>
         <span class="tag">LIVE ACTION + 2D ANIMATING</span>
@@ -1427,6 +1418,7 @@ $('#mkTabs').addEventListener('click', e => {
 (() => {
   const sec = $('.manifesto'), dot = $('#mdot'), ps = $$('.manifesto p'); if (!sec || !dot || !ps.length || reduced) return;
   sec.classList.add('lit');
+  const rg = document.createRange(), box = s => { rg.selectNodeContents(s); const r = rg.getBoundingClientRect(); return r.width ? r : s.getBoundingClientRect(); }; // 글자가 실제로 차지한 자리
   let x = innerWidth / 2, y = -40, vx = 0, vy = 0, sc = 0, vs = 0, on = false, burst = false, run = false, last = 0;
   const pop = () => {
     for (let q = 0; q < 30; q++) {
@@ -1443,12 +1435,12 @@ $('#mkTabs').addEventListener('click', e => {
     const lr = ps[ps.length - 1].getBoundingClientRect(), past = lr.top + lr.height / 2 < vh * .08, show = !!best && bo > .06 && !past;
     if (past && on && !burst) { burst = true; pop(); sc = 0; vs = 0; }
     if (!past) burst = false;
-    if (show && !on) { if (sc < .05) { const r0 = best.firstElementChild.getBoundingClientRect(); x = r0.left + r0.width / 2; y = r0.top - 120; vx = vy = 0; } }
+    if (show && !on) { if (sc < .05) { const r0 = box(best.firstElementChild); x = r0.left + r0.width / 2; y = r0.top - 120; vx = vy = 0; } }
     on = show;
     if (best) {
-      const s = best.firstElementChild, r = s.getBoundingClientRect(), gap = Math.max(26, Math.min(54, r.height * .3));
-      const tx = r.left + r.width / 2, ty = r.top - gap; // 문장 가운데 위
-      vx += ((tx - x) * 150 - vx * 15) * dt; vy += ((ty - y) * 150 - vy * 15) * dt; x += vx * dt; y += vy * dt; // 살짝 넘쳤다 돌아오는 스프링
+      const s = best.firstElementChild, r0 = box(s), r = s.getBoundingClientRect(), gap = Math.max(26, Math.min(54, r0.height * .3));
+      const tx = r0.left + r0.width / 2, ty = r0.top - gap; // 글자 덩어리의 위 정중앙
+      vx += ((tx - x) * 170 - vx * 13) * dt; vy += ((ty - y) * 170 - vy * 13) * dt; x += vx * dt; y += vy * dt; // 살짝 넘쳤다 돌아오는 스프링
       s.style.setProperty('--lx', (x - r.left).toFixed(1) + 'px'); s.style.setProperty('--ly', (y - r.top).toFixed(1) + 'px');
     }
     const ts = on ? 1 : 0; vs += ((ts - sc) * 220 - vs * 17) * dt; sc += vs * dt; if (burst) sc = 0;
