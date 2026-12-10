@@ -380,15 +380,27 @@ html.v3dlock,html.v3dlock body{overflow:hidden}
 /* 줄나눔: 한 글자만 떨어지지 않게 */
 h1,h2,h3,.manifesto p span{text-wrap:balance}
 p,li,figcaption,dd{text-wrap:pretty}
-/* 용어 정의 */
-.terms{padding:6vh var(--pad) 14vh}
-.terms .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
-.terms div div{padding:26px 22px 8px 0;border-right:1px solid var(--line)}
-.terms div div+div{padding-left:22px}.terms div div:last-child{border-right:0}
-.terms b{display:block;font:800 clamp(30px,4.2vw,54px)/1 var(--sans);letter-spacing:-.05em}
-.terms small{display:block;margin:10px 0 14px;font:500 10px/1.5 var(--mono);letter-spacing:.12em;color:var(--mut2)}
-.terms p{margin:0;font-size:14px;line-height:1.75;color:var(--mut);max-width:20em}
-@media(max-width:760px){.terms .wrap{grid-template-columns:1fr}.terms div div,.terms div div+div{padding:22px 0;border-right:0;border-bottom:1px solid var(--line)}}
+/* 용어 정의: 위에서 아래로 번지는 감염 경로 (스크롤에 따라 내려감) */
+.terms{padding:10vh var(--pad) 16vh}
+.terms .wrap{position:relative;max-width:760px;padding-left:clamp(34px,6vw,64px)}
+.terms .rail{position:absolute;left:7px;top:0;bottom:0;width:1px;background:rgba(255,255,255,.1)}
+.terms .rail i{position:absolute;left:-.5px;top:0;width:2px;height:calc(var(--p,0)*100%);background:linear-gradient(180deg,#f3eef5 0,#f3eef5 14%,var(--pink) 46%,var(--green) 84%);box-shadow:0 0 14px rgba(255,98,207,.35)}
+.terms .rail i::after{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--c,#f3eef5);box-shadow:0 0 16px 3px var(--c,#f3eef5)}
+.stg{position:relative;min-height:46vh;padding:0 0 9vh;opacity:.16;transform:translateY(18px);filter:blur(2px);transition:opacity 1.3s var(--ease),transform 1.3s var(--ease),filter 1.3s var(--ease)}
+.stg:last-child{min-height:0;padding-bottom:0}
+.stg.on{opacity:1;transform:none;filter:none}
+.stg .nd{position:absolute;left:calc(-1 * clamp(34px,6vw,64px) + 2px);top:5px;width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:var(--bg);transition:background 1s,border-color 1s,box-shadow 1s}
+.stg.on .nd{background:var(--sc);border-color:var(--sc);box-shadow:0 0 18px var(--sc)}
+.stg small{display:block;font:500 10px/1.5 var(--mono);letter-spacing:.16em;color:var(--mut2);transition:color 1s}
+.stg.on small{color:var(--sc)}
+.stg b{display:block;margin:12px 0 14px;font:800 clamp(44px,8vw,96px)/.95 var(--sans);letter-spacing:-.055em;transition:color 1.4s}
+.stg p{margin:0;font-size:clamp(15px,1.4vw,18px);line-height:1.75;color:var(--mut);max-width:24em}
+.stg:nth-child(2){--sc:#f3eef5}.stg:nth-child(3){--sc:var(--pink)}.stg:nth-child(4){--sc:var(--green)}
+.stg:nth-child(3).on b{color:var(--pink)}
+.stg:nth-child(4).on b{color:var(--green);text-shadow:0 0 34px rgba(93,255,154,.35)}
+.stg:nth-child(4).on{animation:infl 5s ease-in-out infinite}
+@keyframes infl{0%,100%{opacity:1}47%{opacity:1}50%{opacity:.82}53%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.stg{transition:none;animation:none!important}}
 /* 도면: 화면 밖으로 나가면 바로 지워 두었다가 다시 그림 */
 .dwgs:not(.in) .dwg *{transition:none!important}
 .dwg .cu{stroke-width:5.5;stroke-linecap:round}
@@ -445,11 +457,12 @@ p,li,figcaption,dd{text-wrap:pretty}
 </section>
 
 <!-- 용어: 이 프로젝트에서의 뜻 -->
-<section class="terms" data-state="SIGNAL" data-guide="계속 내려 보세요">
+<section class="terms" id="terms" data-state="SIGNAL" data-guide="계속 내려 보세요">
   <div class="wrap">
-    <div class="reveal"><b>JOMO</b><small>JOY OF MISSING OUT</small><p>놓쳐도 괜찮은 상태. 흐름 밖에서 무엇을 볼지 스스로 고른다.</p></div>
-    <div class="reveal"><b>FOMO</b><small>FEAR OF MISSING OUT</small><p>놓칠까 불안한 상태. 알고리즘의 개입이 시작되고, 멈추지 못하고 계속 보게 된다.</p></div>
-    <div class="reveal"><b>FOPO</b><small>FEAR OF OTHER PEOPLE'S OPINIONS</small><p>타인의 시선이 기준이 된 상태. 선택은 남아 있지만 답은 이미 정해져 있다.</p></div>
+    <div class="rail" aria-hidden="true"><i></i></div>
+    <div class="stg" data-at="0.06"><span class="nd"></span><small>STAGE 0 · JOY OF MISSING OUT</small><b>JOMO</b><p>놓쳐도 괜찮은 상태. 흐름 밖에서 무엇을 볼지 스스로 고른다.</p></div>
+    <div class="stg" data-at="0.44"><span class="nd"></span><small>STAGE 1 · FEAR OF MISSING OUT</small><b>FOMO</b><p>놓칠까 불안한 상태. 알고리즘의 개입이 시작되고, 멈추지 못하고 계속 보게 된다.</p></div>
+    <div class="stg" data-at="0.82"><span class="nd"></span><small>STAGE 2 · FEAR OF OTHER PEOPLE'S OPINIONS</small><b>FOPO</b><p>타인의 시선이 기준이 된 상태. 따라서 알고리즘에 의한 완전한 잠식.</p></div>
   </div>
 </section>
 
@@ -1353,10 +1366,11 @@ $('#mkTabs').addEventListener('click', e => {
 
 /* ---------- 도입: 스크롤에 따라 문장이 들어오고 나감 ---------- */
 (() => {
-  const ps = $$('.manifesto p'), hero = $('.hero>div'); let tick = false;
+  const ps = $$('.manifesto p'), hero = $('.hero>div'), terms = $('#terms .wrap'), stgs = $$('#terms .stg'); let tick = false;
   const run = () => {
     tick = false; const vh = innerHeight;
     ps.forEach(p => { const r = p.getBoundingClientRect(); if (r.bottom < -vh || r.top > vh * 2) return; const t = ((r.top + r.height / 2) - vh / 2) / vh, a = Math.abs(t), o = Math.max(0, Math.min(1, 1.3 - a * 2.3)); p.style.opacity = o.toFixed(3); p.style.transform = `translateY(${(t * 46).toFixed(1)}px)`; p.style.filter = a > .08 ? `blur(${Math.min(10, (a - .08) * 16).toFixed(1)}px)` : 'none'; });
+    if (terms) { const r = terms.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh * .62 - r.top) / r.height)); terms.style.setProperty('--p', p.toFixed(4)); terms.style.setProperty('--c', p > .8 ? '#5dff9a' : p > .42 ? '#ff62cf' : '#f3eef5'); stgs.forEach(s => s.classList.toggle('on', p >= +s.dataset.at)); }
     if (hero) { const t = Math.min(1, scrollY / (vh * .8)); hero.style.opacity = (1 - t).toFixed(3); hero.style.transform = `scale(${(1 + t * .08).toFixed(3)})`; hero.style.filter = t > .02 ? `blur(${(t * 9).toFixed(1)}px)` : 'none'; }
   };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true }); addEventListener('resize', run); run();
