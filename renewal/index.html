@@ -396,6 +396,10 @@ html.v3dlock,html.v3dlock body{overflow:hidden}
 #ktitle.g3 i{opacity:0}
 #kpx{position:absolute;left:-10%;top:-40%;width:120%;height:180%;pointer-events:none;opacity:0;transition:opacity .35s}
 #ktitle.p4 #kpx{opacity:1}#ktitle.p4 span{opacity:0}#ktitle span{transition:opacity .35s}
+#mdot{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f6f1f4;box-shadow:0 0 14px 3px rgba(255,255,255,.5),0 0 60px 18px rgba(255,255,255,.12);pointer-events:none;z-index:6;opacity:0;will-change:transform,opacity}
+.mpx{position:fixed;left:0;top:0;pointer-events:none;z-index:6;background:#f6f1f4}
+.manifesto.lit p span{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:radial-gradient(circle at var(--lx,50%) var(--ly,-40px),#fff 0,rgba(255,255,255,.92) 5em,rgba(255,255,255,.34) 9em,rgba(255,255,255,.1) 14em)}
+@media(max-width:560px){#mdot{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}}
 .tcmp{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 5px;border-radius:999px;background:rgba(5,3,7,.78);border:1px solid var(--line);font:500 9px/1 var(--mono);letter-spacing:.06em;color:var(--mut2)}
 .tcmp span{writing-mode:vertical-rl;margin-bottom:4px}
 .tcmp button{width:30px;height:30px;border-radius:50%;font:600 12px/1 var(--mono);color:var(--mut)}.tcmp button.on{background:var(--fg);color:#120a16}
@@ -457,7 +461,8 @@ p,li,figcaption,dd{text-wrap:pretty}
 <body>
 <div id="water" aria-hidden="true"></div>
 <div class="bar" id="bar"></div>
-<div class="tcmp" id="tcmp" aria-label="타이틀 연출 비교"><span>타이틀</span><button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t="4">4</button><button type="button" data-t="5" style="font-size:9px">2+4</button></div>
+<div id="mdot" aria-hidden="true"></div>
+<div class="tcmp" id="tcmp" aria-label="타이틀 연출 비교"><span>타이틀</span><button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t="4">4</button><button type="button" data-t="5">5</button></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feTurbulence id="liqT" type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="liqD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
 
@@ -1412,7 +1417,7 @@ $('#mkTabs').addEventListener('click', e => {
   const play = k => { h.classList.remove(...ALL); void h.offsetWidth; if (k) h.classList.add(k); };
   const intro = () => { if (i < ALL.length) { play(ALL[i++]); timer = setTimeout(intro, 1250); } else timer = setTimeout(idle, 7000); };
   const idle = () => {
-    if (vis && scrollY < innerHeight * .4) { if (mode === 1) play(ALL[i++ % ALL.length]); else if (mode === 2) liquid(46, 1900, true); else if (mode === 3) flick(false); else if (mode === 4) pixel(false); else { pixel(false); liquid(40, 1800, true); } }
+    if (vis && scrollY < innerHeight * .4) { if (mode === 1) play(ALL[i++ % ALL.length]); else if (mode === 2) liquid(46, 1900, true); else if (mode === 3) flick(false); else if (mode === 4) pixel(false); else liquid(46, 1900, true); }
     timer = setTimeout(idle, mode === 3 ? 4200 : 7000);
   };
   // 2 리퀴드: amp 만큼 일그러졌다가 0으로. wob 이면 0 → amp → 0
@@ -1448,13 +1453,16 @@ $('#mkTabs').addEventListener('click', e => {
     }
     const ms = first ? 2100 : 900, t0 = performance.now(), N = first ? 9 : 5; h.classList.add('p4');
     const step = t => {
-      const k = Math.min(1, (t - t0) / ms); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, r.width, r.height); cx.fillStyle = '#f1ebe4';
+      const k = Math.min(1, (t - t0) / ms); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, r.width, r.height);
+      const chroma = mode === 5, co = chroma ? Math.round(cell * (.35 + 1.1 * (1 - k))) : 0;
+      for (const pass of chroma ? [[-co, 'rgba(255,70,110,.85)'], [co, 'rgba(70,200,255,.85)'], [0, '#fff']] : [[0, '#f1ebe4']]) { cx.fillStyle = pass[1]; cx.shadowColor = 'rgba(255,255,255,.55)'; cx.shadowBlur = chroma && !pass[0] ? cell * 2.2 * dpr : 0; const off = pass[0];
       for (const p of P) {
         let u = Math.max(0, Math.min(1, (k - p.dl) / .5)); u = Math.floor(u * N) / N; // 칸칸이 끊어 옮김
         const ux = Math.min(1, u * 2), uy = Math.max(0, u * 2 - 1); // 먼저 옆으로, 그다음 위아래로
         if (first && k < p.dl * .5) continue;
-        cx.fillRect(Math.round(p.sx + (p.x - p.sx) * ux - cell / 2), Math.round(p.sy + (p.y - p.sy) * uy - cell / 2), cell - (u < 1 ? 1 : 0), cell - (u < 1 ? 1 : 0));
-      }
+        cx.fillRect(off + Math.round(p.sx + (p.x - p.sx) * ux - cell / 2), Math.round(p.sy + (p.y - p.sy) * uy - cell / 2), cell - (u < 1 ? 1 : 0), cell - (u < 1 ? 1 : 0));
+      } }
+      cx.shadowBlur = 0;
       if (k < 1) raf = requestAnimationFrame(step); else later(() => h.classList.remove('p4'), first ? 420 : 160);
     };
     raf = requestAnimationFrame(step);
@@ -1463,7 +1471,7 @@ $('#mkTabs').addEventListener('click', e => {
     mode = m; clearTimeout(timer); cancelAnimationFrame(raf); cancelAnimationFrame(raf2); tos.forEach(clearTimeout); tos = []; play(''); h.classList.remove('g3', 'p4'); h.style.filter = ''; h.style.textShadow = ''; cs.forEach(c => { c.style.opacity = ''; }); i = 0;
     $$('#tcmp button').forEach(b => b.classList.toggle('on', +b.dataset.t === m));
     if (m === 1) return intro();
-    if (m === 2) liquid(150, 2600, false); else if (m === 3) { h.classList.add('g3'); flick(true); } else if (m === 4) pixel(true); else { pixel(true); liquid(130, 3600, false); } // 5 = 2+4: 조각이 모이는 동안 일렁이다 맺힘
+    if (m === 2) liquid(150, 2600, false); else if (m === 3) { h.classList.add('g3'); flick(true); } else if (m === 4) pixel(true); else { pixel(true); later(() => liquid(70, 2000, false), 2250); } // 5: 2번의 색감(붉고 푸른 번짐·빛)을 입힌 네모 조각으로 등장 → 2번처럼 일렁이다 맺힘
     timer = setTimeout(idle, 7000);
   };
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(h);
@@ -1481,6 +1489,42 @@ $('#mkTabs').addEventListener('click', e => {
     if (hero) { const t = Math.min(1, scrollY / (vh * .8)); hero.style.opacity = (1 - t).toFixed(3); hero.style.transform = `scale(${(1 + t * .08).toFixed(3)})`; hero.style.filter = t > .02 ? `blur(${(t * 9).toFixed(1)}px)` : 'none'; }
   };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true }); addEventListener('resize', run); run();
+})();
+/* ---------- 도입 문장 위를 옮겨 다니는 빛 점: 문장을 위에서 비추고, 세 문장이 끝나면 네모 조각으로 터져 사라짐 ---------- */
+(() => {
+  const sec = $('.manifesto'), dot = $('#mdot'), ps = $$('.manifesto p'); if (!sec || !dot || !ps.length || reduced) return;
+  sec.classList.add('lit');
+  let x = innerWidth / 2, y = -40, vx = 0, vy = 0, sc = 0, vs = 0, on = false, burst = false, run = false, last = 0;
+  const pop = () => {
+    for (let q = 0; q < 30; q++) {
+      const e = document.createElement('div'), s = 3 + Math.round(Math.random() * 5), an = Math.random() * 6.283, d = 40 + Math.random() * 150, g = Math.max(4, s);
+      e.className = 'mpx'; e.style.width = e.style.height = s + 'px'; if (q % 7 === 0) e.style.background = '#ff62cf';
+      document.body.appendChild(e);
+      const tx = Math.round((x + Math.cos(an) * d) / g) * g, ty = Math.round((y + Math.sin(an) * d * .8) / g) * g;
+      e.animate([{ transform: `translate(${x}px,${y}px)`, opacity: 1 }, { transform: `translate(${tx}px,${ty}px)`, opacity: 1, offset: .7 }, { transform: `translate(${tx}px,${ty + g}px)`, opacity: 0 }], { duration: 520 + Math.random() * 380, easing: 'steps(7,end)', fill: 'forwards' }).onfinish = () => e.remove();
+    }
+  };
+  const frame = t => {
+    const dt = Math.min(.033, (t - last) / 1000 || .016); last = t; const vh = innerHeight;
+    let best = null, bo = 0; ps.forEach(p => { const o = +p.style.opacity || 0; if (o > bo) { bo = o; best = p; } });
+    const lr = ps[ps.length - 1].getBoundingClientRect(), past = lr.top + lr.height / 2 < vh * .08, show = !!best && bo > .06 && !past;
+    if (past && on && !burst) { burst = true; pop(); sc = 0; vs = 0; }
+    if (!past) burst = false;
+    if (show && !on) { if (sc < .05) { const r0 = best.firstElementChild.getBoundingClientRect(); x = r0.left + r0.width / 2; y = r0.top - 120; vx = vy = 0; } }
+    on = show;
+    if (best) {
+      const s = best.firstElementChild, r = s.getBoundingClientRect(), gap = Math.max(26, Math.min(54, r.height * .3));
+      const tx = r.left + r.width / 2, ty = r.top - gap; // 문장 가운데 위
+      vx += ((tx - x) * 150 - vx * 15) * dt; vy += ((ty - y) * 150 - vy * 15) * dt; x += vx * dt; y += vy * dt; // 살짝 넘쳤다 돌아오는 스프링
+      s.style.setProperty('--lx', (x - r.left).toFixed(1) + 'px'); s.style.setProperty('--ly', (y - r.top).toFixed(1) + 'px');
+    }
+    const ts = on ? 1 : 0; vs += ((ts - sc) * 220 - vs * 17) * dt; sc += vs * dt; if (burst) sc = 0;
+    const sp = Math.hypot(vx, vy), st = Math.min(.9, sp / 1500), ang = Math.atan2(vy, vx);
+    dot.style.opacity = Math.max(0, Math.min(1, sc * 1.4)).toFixed(2);
+    dot.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${ang.toFixed(3)}rad) scale(${(Math.max(0, sc) * (1 + st)).toFixed(3)},${(Math.max(0, sc) * (1 - st * .45)).toFixed(3)})`;
+    if (run) requestAnimationFrame(frame);
+  };
+  new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !run) { run = true; last = performance.now(); requestAnimationFrame(frame); } else if (!v) { run = false; dot.style.opacity = 0; on = false; sc = 0; } }, { rootMargin: '30% 0px' }).observe(sec);
 })();
 try { window.GradRecord && GradRecord.view('hwansang'); } catch (e) {}
 onScroll();
